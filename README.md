@@ -34,12 +34,16 @@ depend on the masses of the parent and products ([AME 2020 evaluation](https://d
 
 ### Python Environment
 
-To regenerate the mesh or process new data, you need Python 3.8+ and the dependencies listed in `requirements.txt`.
+To regenerate the mesh or process new data, use the tested Linux/Python 3.11
+environment below. The unpinned `requirements.txt` describes the direct
+dependencies for other environments, which were not verified here.
 
 **Installation:**
 
 ```bash
-pip install -r requirements.txt
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-py311-lock.txt
 ```
 
 ### Web Simulation Requirements
@@ -121,12 +125,26 @@ This will fetch the latest `mass_1.mas20.txt` from the IAEA and overwrite `kinet
 python data_gen.py
 ```
 This regenerates `valley_data.json` from the same base terrain formula at a
-lower resolution and with different smoothing from the STL.
+lower resolution and with different smoothing from the STL. To reproduce it
+without overwriting the checked-in file, run from the repository root:
+
+```bash
+VALLEY_REPO_DIR="$(pwd)"
+VALLEY_REPRO_DIR="$(mktemp -d)"
+(cd "$VALLEY_REPRO_DIR" && python "$VALLEY_REPO_DIR/data_gen.py")
+cmp "$VALLEY_REPO_DIR/valley_data.json" "$VALLEY_REPRO_DIR/valley_data.json"
+```
 
 The mesh uses Gaussian smoothing with σ=3.0, while the web-data generator uses
-σ=2.0. Both scripts download source data and overwrite generated files. Full
-regeneration and the source-data redistribution terms have not yet been
-verified from a clean checkout; the listed dependencies are not pinned.
+σ=2.0. Both scripts download source data and overwrite generated files in the
+current directory. On Linux/Python 3.11 with the pinned environment, the web
+data was regenerated from the IAEA source on 10 December 2026 and matched the
+checked-in JSON byte-for-byte (SHA-256
+`b663e04304635ff10d55b3534f674564ed917b907eb19480172687b564625bbc`). A
+separate download of the source had SHA-256
+`e8599c6d7f724fac91934e59f1b9de8fb8f63e820f4b39456b790665ed2a3307`.
+The STL regeneration, browser rendering, physical printing, and source-data
+redistribution terms remain unverified.
 
 For an offline structural check of the included web data:
 
@@ -153,11 +171,13 @@ This creates a "gravity well" where:
 - Smoothing and interpolation make the surface suitable for visualization, but
   can alter local features and cannot determine decay stability by themselves.
 
-**Smoothing:** A Gaussian filter (σ=3.0) is applied to ensure the geometry is manifold and printable.
+**Smoothing:** A Gaussian filter (σ=3.0) reduces sharp features; smoothing
+alone does not establish that the mesh is manifold or printable.
 
 ## 6. Manufacturing Validation
 
-To ensure the model is ready for physical production, the design was validated using Bambu Studio:
+The repository includes a Bambu Studio print preview. Slicing, mesh validity,
+and a physical print have not been independently verified in this review:
 
 ![Bambu Studio Print Preview](bambu_studio_file.png)
 
