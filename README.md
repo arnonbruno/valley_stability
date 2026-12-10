@@ -6,7 +6,14 @@
 This project provides a multi-modal visualization of the "Valley of Stability"—a topographic representation of nuclear binding energy. It consists of two components:
 
 1. **Physical Artifact:** A 3D-printable model generated from AME2020 data, optimized for FDM manufacturing on Bambu Lab printers.
-2. **Digital Twin:** An interactive HTML5/WebGL simulation that allows users to simulate nuclear decay chains by "dropping" neutrons down the energy landscape.
+2. **Interactive visualization:** An HTML5/WebGL demonstration that animates
+   illustrative decay paths over a smoothed, heuristic surface.
+
+The surface is an educational visualization, not a validated nuclear-decay
+model. Its height combines binding energy per nucleon with an artificial
+distance penalty, interpolation and smoothing. A downhill move on this surface
+does not establish that a nuclear decay is energetically allowed; decay Q-values
+depend on the masses of the parent and products ([AME 2020 evaluation](https://doi.org/10.1088/1674-1137/abddb0)).
 
 ![Simulation Demo](valley_simulation_demo.gif)
 
@@ -68,7 +75,7 @@ Then open your browser to: **http://localhost:8080/valley_simulation.html**
 
 ### Decay Simulation Features
 
-The simulation accurately models **nuclear decay physics**:
+The demonstration depicts several simplified transition types:
 
 | Decay Mode | Color | Description |
 | --- | --- | --- |
@@ -78,10 +85,12 @@ The simulation accurately models **nuclear decay physics**:
 | **α** | 🟠 Orange | Alpha emission (heavy nuclei, Z > 82) |
 | **ββ** | 🟧 Deep Orange | Double-beta decay (rare, even-even nuclei) |
 
-**Physics Accuracy:**
-- Decays only occur if **energetically favorable** (downhill in binding energy)
-- The simulation correctly handles special cases like **Mo-100** (stable against single β⁻ to Tc-100)
-- Half-lives are displayed in appropriate units (ps → ns → μs → ms → s → days → years → Gyr)
+**Limitations:**
+- The animation chooses moves using the rendered surface, not measured decay
+  Q-values, branching ratios, selection rules or a validated decay database.
+- Some half-lives are hardcoded and others are heuristic estimates. Individual
+  trajectories and displayed times have not been independently validated.
+- Consult evaluated nuclear data for scientific or safety-critical decisions.
 
 ### B. Manufacturing the Object (Physical Artifact)
 
@@ -111,7 +120,19 @@ This will fetch the latest `mass_1.mas20.txt` from the IAEA and overwrite `kinet
 ```bash
 python data_gen.py
 ```
-This regenerates `valley_data.json` with the same terrain calculations used for the STL.
+This regenerates `valley_data.json` from the same base terrain formula at a
+lower resolution and with different smoothing from the STL.
+
+The mesh uses Gaussian smoothing with σ=3.0, while the web-data generator uses
+σ=2.0. Both scripts download source data and overwrite generated files. Full
+regeneration and the source-data redistribution terms have not yet been
+verified from a clean checkout; the listed dependencies are not pinned.
+
+For an offline structural check of the included web data:
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ## 5. Methodology
 
@@ -127,9 +148,10 @@ Data is sourced from the **AME2020 Atomic Mass Evaluation** (IAEA).
 $$Height = (8.8 \text{ MeV} - \text{BE/nucleon})^2 + 2.0 \times \text{DistanceFromValleyCenter}$$
 
 This creates a "gravity well" where:
-- **Stable isotopes** are at the bottom of the valley (Fe-56 region)
-- **Unstable isotopes** form the walls and peaks
-- The **drip lines** (neutron/proton limits) form the valley edges
+- The surface is shaped to resemble a valley around high binding energy and a
+  per-neutron-count reference; its height is not a physical potential energy.
+- Smoothing and interpolation make the surface suitable for visualization, but
+  can alter local features and cannot determine decay stability by themselves.
 
 **Smoothing:** A Gaussian filter (σ=3.0) is applied to ensure the geometry is manifold and printable.
 
@@ -150,5 +172,11 @@ To ensure the model is ready for physical production, the design was validated u
 | --- | --- |
 | "Error loading data" when opening HTML | Run `python3 -m http.server 8080` and access via `localhost:8080` |
 | Simulation shows wrong decay direction | The terrain height determines decay direction; some edge cases may differ from textbook chains |
-| STL has holes or is non-manifold | Re-run `valley_smoothed.py`; the Gaussian smoothing ensures watertight geometry |
+| STL has holes or is non-manifold | Inspect and repair the mesh in a slicer; smoothing alone does not guarantee a watertight mesh |
 | Colors don't match print preview | Verify filament slot assignments in Bambu Studio match the color legend |
+
+## Citation and license
+
+See [`CITATION.cff`](CITATION.cff) for repository citation metadata. A
+repository-wide license and redistribution terms for all source data have not
+yet been established.

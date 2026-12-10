@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this educational visualization, please cite the repository and its data sources."
+type: software
+title: "Kinetic Valley: Physical and Digital Visualization of Nuclear Stability"
+authors:
+  - family-names: Dos Santos
+    given-names: Arnon Bruno Ventrilho
+repository-code: "https://github.com/arnonbruno/valley_stability"

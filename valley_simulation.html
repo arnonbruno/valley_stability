@@ -170,7 +170,7 @@
         <div id="header">
             <div id="title-block">
                 <h1>The Valley of Stability</h1>
-                <p>A Kinetic Model for Nuclear Decay Education • AME2020 Experimental Data</p>
+                <p>Educational visualization based on AME2020 data • Paths and some half-lives are illustrative estimates</p>
             </div>
         </div>
         
@@ -501,7 +501,7 @@
         }
 
         // ============================================================
-        // NEUTRON BALL - Physics-accurate decay simulation
+        // NEUTRON BALL - educational, heuristic decay visualization
         // ============================================================
         function createMarble() {
             // Smaller neutron ball (0.8 radius instead of 2)
@@ -534,9 +534,8 @@
             return a / (2 + 0.015 * Math.pow(a, 2/3));
         }
         
-        // Determine decay mode based on NUCLEAR PHYSICS principles
-        // KEY RULE: Decay ONLY happens if it's ENERGETICALLY FAVORABLE (downhill in terrain)
-        // This correctly handles cases like Mo-100 which is stable against β⁻ to Tc-100
+        // Select illustrative transitions using the rendered terrain heuristic.
+        // A downhill move on this surface does not establish a physical Q-value.
         function getDecayMode(n, z) {
             const currentHeight = getGridHeight(n, z);
             if (currentHeight < 2.5) return 'stable';  // Outside valid data
@@ -548,10 +547,10 @@
             const z_stable = getStableZ(a);
             const deviation = z - z_stable;  // Positive = proton-rich, Negative = neutron-rich
             
-            // Energy threshold - decay only if product is significantly lower in energy
+            // Threshold on the displayed heuristic terrain height.
             const energyThreshold = 0.2;
             
-            // Collect ALL energetically favorable decay candidates
+            // Collect candidate moves that descend the displayed surface.
             const candidates = [];
             
             // === ALPHA DECAY (Z > 82, heavy nuclei) ===
@@ -566,7 +565,7 @@
             // Only consider if proton-rich OR if energetically favorable
             if (z >= 2) {
                 const ecHeight = getGridHeight(n + 1, z - 1);
-                // CRITICAL: Only allow if decay product is LOWER energy (downhill)
+                // Only consider moves that descend the displayed surface.
                 if (ecHeight >= 2.5 && ecHeight < currentHeight - energyThreshold) {
                     const mode = (a > 40) ? 'ec' : 'beta+';
                     // Higher priority if we're proton-rich
@@ -604,7 +603,7 @@
             }
             
             // === DOUBLE-BETA DECAY (very rare, for even-even nuclei at local minima) ===
-            // This handles cases like Mo-100 → Ru-100
+            // Include an illustrative double-beta candidate when the heuristic permits it.
             if (candidates.length === 0 && z % 2 === 0 && n % 2 === 0) {
                 // Check β⁻β⁻ (2 neutrons → 2 protons)
                 const bb_height = getGridHeight(n - 2, z + 2);
@@ -613,7 +612,7 @@
                 }
             }
             
-            // If no energetically favorable decay exists → STABLE
+            // If no candidate satisfies the heuristic, display "stable".
             if (candidates.length === 0) {
                 return 'stable';
             }
