@@ -15,6 +15,14 @@ distance penalty, interpolation and smoothing. A downhill move on this surface
 does not establish that a nuclear decay is energetically allowed; decay Q-values
 depend on the masses of the parent and products ([AME 2020 evaluation](https://doi.org/10.1088/1674-1137/abddb0)).
 
+**Question:** How can evaluated binding-energy data be transformed into an
+educational stability landscape, and what are the limits of using the landscape
+to illustrate possible decay paths?
+
+**Contributions:** The repository provides reproducible generators for a web
+height grid and an STL mesh, an interactive illustration, and the generated
+assets. It does not report a new measurement or validate a decay model.
+
 ![Simulation Demo](valley_simulation_demo.gif)
 
 ## 2. Repository Structure
