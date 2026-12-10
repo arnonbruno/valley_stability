@@ -70,7 +70,7 @@ def generate_solid_mesh(df):
     V3: Smoothed Terrain. 
     Increases Gaussian Blur to remove 'spikes' and 'hair' for printing.
     """
-    print("⚙ Generating manifold geometry (V3 - Smoothed)...")
+    print("⚙ Generating smoothed terrain mesh (V3)...")
     
     # 1. Setup High-Res Grid
     grid_res = 350

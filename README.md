@@ -5,7 +5,7 @@
 
 This project provides a multi-modal visualization of the "Valley of Stability"—a topographic representation of nuclear binding energy. It consists of two components:
 
-1. **Physical Artifact:** A 3D-printable model generated from AME2020 data, optimized for FDM manufacturing on Bambu Lab printers.
+1. **Physical Artifact:** An STL model generated from AME2020 data and intended for FDM printing on Bambu Lab printers.
 2. **Interactive visualization:** An HTML5/WebGL demonstration that animates
    illustrative decay paths over a smoothed, heuristic surface.
 
@@ -26,7 +26,7 @@ depend on the masses of the parent and products ([AME 2020 evaluation](https://d
 | `valley_data.json` | **Terrain Data.** Pre-computed height map for the web simulation. |
 | `data_gen.py` | **Data Generator.** Python script to regenerate `valley_data.json` from AME2020 data. |
 | `kinetic_valley_smoothed.3mf` | **Manufacturing File (Preferred).** Bambu Studio project file with pre-configured color painting. |
-| `kinetic_valley_smoothed.stl` | **Raw Geometry.** The watertight mesh file for use in other slicers. |
+| `kinetic_valley_smoothed.stl` | **Raw Geometry.** An STL mesh for inspection in a slicer; manifoldness and printability require verification. |
 | `requirements.txt` | **Dependencies.** Python libraries required to run the generation scripts. |
 | `BambuStudio.conf.2` | **Config.** Exported Bambu Studio environment settings. |
 
@@ -116,9 +116,15 @@ If you wish to modify the smoothing parameters or update the data source:
 
 **For the 3D Model:**
 ```bash
-python valley_smoothed.py
+VALLEY_REPO_DIR="$(pwd)"
+VALLEY_REPRO_DIR="$(mktemp -d)"
+(cd "$VALLEY_REPRO_DIR" && python "$VALLEY_REPO_DIR/valley_smoothed.py")
+cmp <(tail -c +81 "$VALLEY_REPO_DIR/kinetic_valley_smoothed.stl") \
+    <(tail -c +81 "$VALLEY_REPRO_DIR/kinetic_valley_smoothed.stl")
 ```
-This will fetch the latest `mass_1.mas20.txt` from the IAEA and overwrite `kinetic_valley_smoothed.stl`.
+This Linux/Bash example downloads `mass_1.mas20.txt` from the IAEA and writes
+the STL in a temporary directory. It compares the binary STL payload after the
+80-byte header, which may differ between runs.
 
 **For the Web Simulation Data:**
 ```bash
@@ -143,8 +149,11 @@ checked-in JSON byte-for-byte (SHA-256
 `b663e04304635ff10d55b3534f674564ed917b907eb19480172687b564625bbc`). A
 separate download of the source had SHA-256
 `e8599c6d7f724fac91934e59f1b9de8fb8f63e820f4b39456b790665ed2a3307`.
-The STL regeneration, browser rendering, physical printing, and source-data
-redistribution terms remain unverified.
+The generated STL had 489,996 triangles and an identical binary payload after
+its 80-byte header (payload SHA-256
+`048dbd67653a9a384aa24ad7a55d63a931d81407562fce8a5f27ff3562e4acdb`);
+the full-file headers differed. Browser rendering, physical printing, and
+source-data redistribution terms remain unverified.
 
 For an offline structural check of the included web data:
 
@@ -153,6 +162,18 @@ python -m unittest discover -s tests -v
 ```
 
 ## 5. Methodology
+
+```mermaid
+flowchart LR
+    A[AME2020 mass data] --> B[Parse binding energy per nucleon]
+    B --> W[data_gen.py: heuristic height and smoothing]
+    W --> J[Web-data grid] --> V[Illustrative browser animation]
+    B --> M[valley_smoothed.py: heuristic height and smoothing]
+    M --> S[STL mesh] --> P[Print preview]
+```
+
+The two scripts implement the same kind of heuristic separately, with
+different grid resolutions and smoothing parameters.
 
 ### Data Processing
 
